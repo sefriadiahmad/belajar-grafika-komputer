@@ -5,36 +5,24 @@ from OpenGL.GLU import *
 TINGGI_WINDOW = 400
 LEBAR_WINDOW = 400
 
-# Dua segitiga sejajar membentuk prisma seperti atap rumah atau tenda.
+# Badan rumah: kubus panjang. Atap: prisma segitiga.
 TITIK_SUDUT = [
-    (-2, -1, -1),  # depan kiri bawah
-    (2, -1, -1),   # depan kanan bawah
-    (0, 1.5, -1),  # depan puncak
-    (-2, -1, 1),   # belakang kiri bawah
-    (2, -1, 1),    # belakang kanan bawah
-    (0, 1.5, 1),    # belakang puncak
+    # Badan rumah, z depan = -1 dan z belakang = 1
+    (-2, -1, -1), (2, -1, -1), (2, 1, -1), (-2, 1, -1),
+    (-2, -1, 1),  (2, -1, 1),  (2, 1, 1),  (-2, 1, 1),
+    # Puncak atap di sisi kiri dan kanan rumah.
+    (-2, 2.5, 0), (2, 2.5, 0),
 ]
 
 RUSUK = [
-    (0, 1), (1, 2), (2, 0),  # segitiga depan
-    (3, 4), (4, 5), (5, 3),  # segitiga belakang
-    (0, 3), (1, 4), (2, 5),  # penghubung
-]
-
-SISI = [
-    (0, 1, 2),       # depan
-    (3, 5, 4),       # belakang
-    (0, 3, 4, 1),    # sisi kiri/bawah
-    (1, 4, 5, 2),    # sisi kanan/bawah
-    (2, 5, 3, 0),    # sisi bawah
-]
-
-WARNA_SISI = [
-    (0.95, 0.25, 0.12),
-    (0.85, 0.12, 0.08),
-    (0.20, 0.55, 0.90),
-    (0.12, 0.35, 0.75),
-    (0.25, 0.75, 0.35),
+    # Rusuk badan rumah
+    (0, 1), (1, 2), (2, 3), (3, 0),
+    (4, 5), (5, 6), (6, 7), (7, 4),
+    (0, 4), (1, 5), (2, 6), (3, 7),
+    # Prisma atap segitiga pada sisi kiri/kanan.
+    (3, 7), (7, 8), (8, 3),
+    (2, 6), (6, 9), (9, 2),
+    (3, 2), (7, 6), (8, 9),
 ]
 
 _rot_x = 25.0
@@ -53,17 +41,12 @@ def inisialisasi():
 def tampilkan():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
     glLoadIdentity()
-    gluLookAt(4, 4, 7, 0, 0, 0, 0, 1, 0)
+    # Lihat dari depan rumah: bidang segitiga berada di z = -1.
+    gluLookAt(4, 4, -7, 0, 0, 0, 0, 1, 0)
     glRotatef(_rot_x, 1, 0, 0)
     glRotatef(_rot_y, 0, 1, 0)
 
-    for sisi, warna in zip(SISI, WARNA_SISI):
-        glColor3f(*warna)
-        glBegin(GL_TRIANGLES if len(sisi) == 3 else GL_QUADS)
-        for idx in sisi:
-            glVertex3fv(TITIK_SUDUT[idx])
-        glEnd()
-
+    # Wireframe saja: tanpa warna atau bidang isi.
     glColor3f(0, 0, 0)
     glLineWidth(2)
     glBegin(GL_LINES)
@@ -119,7 +102,7 @@ def main():
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH)
     glutInitWindowSize(LEBAR_WINDOW, TINGGI_WINDOW)
     glutInitWindowPosition(100, 100)
-    glutCreateWindow(b"Prisma Segitiga - Atap Rumah")
+    glutCreateWindow(b"Rumah 3D - Wireframe")
     inisialisasi()
     glutDisplayFunc(tampilkan)
     glutSpecialFunc(keyboard)
